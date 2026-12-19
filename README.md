@@ -27,9 +27,16 @@ or [blowfish](https://pypi.python.org/pypi/blowfish) to be installed.
 
 Both the Python module and the command line tool are installable via Pip:
 
-    $ pip install [--user]
+    $ pip install [--user] .
 
 This will install the `blowfish` module by default
+
+If you prefer `uv`, you do 
+
+```
+uv venv
+uv pip install .
+```
 
 ## usage
 
