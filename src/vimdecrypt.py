@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 
-import struct, hashlib, unittest, operator, getpass, sys
+import struct, hashlib, unittest, operator, getpass, sys, os
 
 def cli():
     if len(sys.argv) > 2:
         sys.exit('usage: vimdecrypt [path]')
 
+    password = os.environ.get('__VIMDECRYPT_PW__')
     file = sys.argv[1] if len(sys.argv) == 2 else sys.stdin.buffer
-    print(decrypt(file))
+    print(decrypt(file, pw=password))
 
 
 def blowfish(key):
@@ -54,3 +55,22 @@ class Test(unittest.TestCase):
     import io
     f = io.BytesIO(b'VimCrypt~03!\xff\xcf\xe2R\x9b\xe0\xa9\x85\xa20\xf4S\x95)18A\xaa,\x11\x83\x98\xfb}i\xfa\xff\xf1\xc6|,')
     self.assertEqual(decrypt(f, 'my password'), 'my secret text\n')
+
+  def test_cli_env_password(self):
+    import io
+    from unittest import mock
+
+    payload = b'VimCrypt~03!\xff\xcf\xe2R\x9b\xe0\xa9\x85\xa20\xf4S\x95)18A\xaa,\x11\x83\x98\xfb}i\xfa\xff\xf1\xc6|,'
+    fake_stdin = io.TextIOWrapper(io.BytesIO(payload))
+    stdout = io.StringIO()
+
+    with (
+        mock.patch.dict(os.environ, {'__VIMDECRYPT_PW__': 'my password'}),
+        mock.patch.object(getpass, 'getpass', side_effect=AssertionError('should not prompt')),
+        mock.patch.object(sys, 'argv', ['vimdecrypt']),
+        mock.patch.object(sys, 'stdin', fake_stdin),
+        mock.patch.object(sys, 'stdout', stdout),
+    ):
+      cli()
+
+    self.assertEqual(stdout.getvalue(), 'my secret text\n\n')

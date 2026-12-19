@@ -50,6 +50,9 @@ If the path argument is omitted then data is read from stdin:
 Note that the password is obtained via GNU getpass which does not interfere
 with stdin/stdout redirection.
 
+If the `__VIMDECRYPT_PW__` environment variable is set, `vimdecrypt` uses it
+instead of prompting for a password.
+
 The Python module defines only the `decrypt` method:
 
     >>> import vimdecrypt
