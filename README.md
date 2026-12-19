@@ -31,11 +31,10 @@ Both the Python module and the command line tool are installable via Pip:
 
 This will install the `blowfish` module by default
 
-If you prefer `uv`, you do 
+If you prefer `uv`, you can install the CLI globally into `~/.local/bin` in an isolated environment:
 
 ```
-uv venv
-uv pip install .
+uv tool install .
 ```
 
 ## usage
